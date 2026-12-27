@@ -33,11 +33,20 @@ export function summarizeTitle(text: string, maxLength = 120): string {
   return `${oneLine.slice(0, maxLength - 1).trimEnd()}…`;
 }
 
+/**
+ * Backslash-escape Notion markdown's special characters so post text stays
+ * literal. A raw tag such as `<details>` otherwise fails Notion's parser, which
+ * rejects the whole batch and stalls the sync.
+ */
+function escapeMarkdown(text: string): string {
+  return text.replace(/[\\*~`$[\]<>{}|^]/g, "\\$&");
+}
+
 /** Build the Notion page body: full tweet text, any images, and a permalink. */
 export function buildPageBody(tweet: BookmarkTweet): string {
   const sections: string[] = [];
 
-  const text = tweet.text.trim();
+  const text = escapeMarkdown(tweet.text.trim());
   if (text) sections.push(text);
 
   for (const url of tweet.mediaUrls) {
