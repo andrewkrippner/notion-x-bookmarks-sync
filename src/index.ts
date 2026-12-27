@@ -12,7 +12,7 @@ import { toLocalISOString, summarizeTitle, buildPageBody } from "./format.js";
 
 const worker = new Worker();
 
-const TIMEZONE = process.env.TIMEZONE ?? "America/Los_Angeles";
+const TIMEZONE = process.env.TIMEZONE || "America/Los_Angeles";
 
 // Cap the first (backlog) load so a large bookmark history doesn't page forever.
 // Steady-state cycles stop at the last-synced marker well before this. Set to 0
@@ -115,7 +115,7 @@ function toChange(tweet: BookmarkTweet) {
 worker.sync("xBookmarksSync", {
   database: bookmarksDb,
   mode: "incremental",
-  schedule: (process.env.SYNC_SCHEDULE ?? "1d") as Schedule,
+  schedule: (process.env.SYNC_SCHEDULE || "1d") as Schedule,
   execute: async (prevState: SyncState | undefined) => {
     const clientId = process.env.X_CLIENT_ID;
     if (!clientId) {
